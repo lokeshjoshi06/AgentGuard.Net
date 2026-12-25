@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PackageId>AgentGuard.Core</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>Lokesh Joshi</Authors>
+    <Description>Lightweight, deterministic safety guardrails (idempotency, jittered retries, token budgets, audit logs) for production AI agents in .NET.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+
+</Project>
