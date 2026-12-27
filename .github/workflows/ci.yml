@@ -9,14 +9,39 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "AgentGuard_CI_Pass123!"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'AgentGuard_CI_Pass123!' -C -Q 'SELECT 1' || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      AGENTGUARD_SQLSERVER_CONNECTION_STRING: "Server=127.0.0.1,1433;Database=AgentGuardTest;User Id=sa;Password=AgentGuard_CI_Pass123!;Encrypt=True;TrustServerCertificate=True;"
+
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       - name: Setup .NET 10
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: '10.0.x'
+
+      - name: Create AgentGuardTest database and apply schema
+        run: |
+          CID=$(docker ps -q --filter ancestor=mcr.microsoft.com/mssql/server:2022-latest | head -n1)
+          docker exec "$CID" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'AgentGuard_CI_Pass123!' -C -Q "CREATE DATABASE AgentGuardTest;"
+          docker cp sql/sqlserver/01_schema.sql "$CID":/tmp/01_schema.sql
+          docker exec "$CID" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'AgentGuard_CI_Pass123!' -C -d AgentGuardTest -i /tmp/01_schema.sql
 
       - name: Restore dependencies
         run: dotnet restore AgentGuard.Net.sln
@@ -24,5 +49,5 @@ jobs:
       - name: Build solution
         run: dotnet build AgentGuard.Net.sln --no-restore --configuration Release
 
-      - name: Run unit tests
+      - name: Run unit and SQL Server integration tests
         run: dotnet test AgentGuard.Net.sln --no-build --configuration Release --verbosity normal
