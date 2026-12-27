@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PackageId>AgentGuard.SqlServer</PackageId>
+    <Version>0.3.0</Version>
+    <Authors>Lokesh Joshi</Authors>
+    <Description>Production SQL Server / Azure SQL implementation of IAgentStepStore for AgentGuard.Net with atomic UNIQUE-constraint claiming and lease-timeout recovery.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AgentGuard.Core\AgentGuard.Core.csproj" />
+  </ItemGroup>
+
+</Project>
